@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!bloom_real_time_market_data/
+!bloom_real_time_market_data/**
+**/__pycache__/
+**/*.pyc
