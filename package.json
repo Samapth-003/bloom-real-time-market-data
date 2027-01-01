@@ -1,0 +1,18 @@
+{
+  "name": "bloom-real-time-market-data",
+  "version": "2.0.0",
+  "description": "Share prices by company and trading session in India, with charts, daily bars and a watchlist.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./import": "./src/import.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}
