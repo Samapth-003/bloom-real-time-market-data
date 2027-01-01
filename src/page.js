@@ -6,6 +6,9 @@ import { SOURCES } from "./sources.js";
 
 const pick = { instrument: null, range: "session", query: "" };
 const units = (v) => (!Number.isFinite(v) ? "–" : v >= 1e7 ? `${formatNumber(v / 1e7, 2)} crore` : v >= 1e5 ? `${formatNumber(v / 1e5, 2)} lakh` : formatNumber(v));
+// An index is a number of points, not an amount of rupees.
+const INDEX = /^(NSE:(NIFTY|BANKNIFTY|FINNIFTY|MIDCPNIFTY|INDIA VIX)|BSE:(SENSEX|BANKEX)|SAMPLE:MARKET$)/;
+const money = (key, v) => (INDEX.test(key) ? formatNumber(v, 2) : formatINR(v));
 const signed = (v) => formatINR(v, { plus: true });
 
 function detail(ws, instrument, q) {
@@ -18,9 +21,9 @@ function detail(ws, instrument, q) {
     const bars = session ? ticks : pick.range === "all" || pick.range === "session" ? daily : daily.slice(-Number(pick.range));
     clear(box, h("div", { class: "row", role: "group", "aria-label": "Period" }, ranges.map(([v, t]) => h("button", { type: "button", "aria-pressed": String(v === pick.range), onclick: () => { pick.range = v; draw(); } }, t))),
       pick.range === "session" && !session ? h("p", { class: "small muted" }, "Only daily prices are available, so the chart shows days.") : null,
-      lineChart({ label: `${symbol(instrument)} price`, x: session ? bars.map((b) => Date.parse(b.start)) : bars.map((b) => b.start), series: [{ name: "Price", values: bars.map((b) => b.close) }], format: (v) => formatINR(v), formatX: session ? (v) => formatIST(v, "short") : formatDate, formatTick: session ? (v) => formatIST(v, "time") : (v) => formatDate(v).slice(0, -5) }),
+      lineChart({ label: `${symbol(instrument)} price`, x: session ? bars.map((b) => Date.parse(b.start)) : bars.map((b) => b.start), series: [{ name: "Price", values: bars.map((b) => b.close) }], format: (v) => money(instrument, v), formatX: session ? (v) => formatIST(v, "short") : formatDate, formatTick: session ? (v) => formatIST(v, "time") : (v) => formatDate(v).slice(0, -5) }),
       h("details", {}, h("summary", {}, session ? "Open, high, low and volume, every 5 minutes" : "Open, high, low and volume by day"),
-        table({ caption: "Price bars", rows: [...bars].reverse(), step: 30, columns: [{ label: session ? "Time" : "Day", cell: (b) => (session ? b.label : formatDate(b.label)) }, ...["open", "high", "low", "close"].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), right: true, cell: (b) => formatINR(b[k]) })), { label: "Volume", right: true, cell: (b) => units(b.volume) }] })));
+        table({ caption: "Price bars", rows: [...bars].reverse(), step: 30, columns: [{ label: session ? "Time" : "Day", cell: (b) => (session ? b.label : formatDate(b.label)) }, ...["open", "high", "low", "close"].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), right: true, cell: (b) => money(instrument, b[k]) })), { label: "Volume", right: true, cell: (b) => units(b.volume) }] })));
   };
   draw();
   // An open page must not keep calling an old price live.
@@ -29,9 +32,9 @@ function detail(ws, instrument, q) {
   const timer = setInterval(() => (state.isConnected ? renew() : clearInterval(timer)), 20000);
   const last = ws.records.find((r) => r.instrument === instrument);
   return panel(symbol(instrument), h("div", { class: "stack" },
-    h("div", { class: "row" }, h("strong", { class: "price num" }, formatINR(q.last)), q.change === null ? null : change(q.change, `${signed(q.change)} (${formatPercent(q.changePercent)})`)),
-    box, facts([["Open", formatINR(q.open)], ["High", formatINR(q.high)], ["Low", formatINR(q.low)], ["Previous close", formatINR(q.previousClose)], ["Volume", units(q.volume)], q.vwap !== null && ["Average price (VWAP)", formatINR(q.vwap)],
-      last.upperCircuit && ["Upper circuit", formatINR(last.upperCircuit)], last.lowerCircuit && ["Lower circuit", formatINR(last.lowerCircuit)], ["Session", formatDate(q.session)]]),
+    h("div", { class: "row" }, h("strong", { class: "price num" }, money(instrument, q.last)), q.change === null ? null : change(q.change, `${INDEX.test(instrument) ? formatNumber(q.change, 2) : signed(q.change)} (${formatPercent(q.changePercent)})`)),
+    box, facts([["Open", money(instrument, q.open)], ["High", money(instrument, q.high)], ["Low", money(instrument, q.low)], ["Previous close", money(instrument, q.previousClose)], ["Volume", units(q.volume)], q.vwap !== null && ["Average price (VWAP)", money(instrument, q.vwap)],
+      last.upperCircuit && ["Upper circuit", money(instrument, last.upperCircuit)], last.lowerCircuit && ["Lower circuit", money(instrument, last.lowerCircuit)], ["Session", formatDate(q.session)]]),
     sourceLine(last)), { side: state });
 }
 
@@ -53,7 +56,7 @@ startPage({
       clear(list, found.slice(0, 60).map((k) => { const x = quotes[k]; return h("div", { class: "quote" },
         h("button", { type: "button", class: "plain star", "aria-pressed": String(starred.has(k)), "aria-label": `Keep ${symbol(k)} at the top`, onclick: () => { starred.has(k) ? starred.delete(k) : starred.add(k); storage.set("01.watch", [...starred]); show(); } }, starred.has(k) ? "★" : "☆"),
         h("button", { type: "button", class: "plain open", "aria-pressed": String(k === pick.instrument), onclick: () => { pick.instrument = k; show(); open(); if (innerWidth < 900) main.scrollIntoView({ block: "start" }); } },
-          h("span", { class: "name" }, symbol(k)), sparkline(trend(k), { width: 64, height: 26 }), h("span", { class: "right" }, formatINR(x.last), h("br"), h("span", { class: "small" }, x.changePercent === null ? "–" : change(x.changePercent, formatPercent(x.changePercent)))))); }),
+          h("span", { class: "name" }, symbol(k)), sparkline(trend(k), { width: 64, height: 26 }), h("span", { class: "right" }, money(k, x.last), h("br"), h("span", { class: "small" }, x.changePercent === null ? "–" : change(x.changePercent, formatPercent(x.changePercent)))))); }),
         found.length > 60 ? h("p", { class: "small muted pad" }, `${formatNumber(found.length - 60)} more. Search to find them.`) : null,
         found.length ? null : h("p", { class: "empty" }, "No company matches."));
     };
