@@ -1,5 +1,5 @@
 /* Lets the page open without a connection. It always prefers the network, and never stores service answers. */
-const CACHE = "bloom-real-time-market-data-2.1.1";
+const CACHE = "bloom-real-time-market-data-2.1.2";
 const FILES = ["./","bloom.json","app.webmanifest","icon.svg","icon-192.png","shared/bloom-core.js","shared/bloom-ui.css","shared/bloom-ui.js","src/hi.json","src/import.js","src/index.js","src/kit.js","src/page.css","src/page.js","src/sample.json","src/sources.js","src/companies.js","src/companies.json","src/market.js","src/start.json"];
 self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting())));
 // Every Bloom function on one address shares the cache list, so only this function's old versions are removed.

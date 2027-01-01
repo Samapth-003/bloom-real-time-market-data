@@ -1,6 +1,6 @@
 {
   "name": "bloom-real-time-market-data",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Every NSE company, grouped by Bank Nifty, Nifty 50 and Sensex, with prices and charts from files you load.",
   "private": true,
   "type": "module",

@@ -6,18 +6,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createDirectory, isIsin } from "../shared/bloom-core.js";
 import { parseCSV } from "../shared/bloom-ui.js";
+import { tidy } from "../src/market.js";
 
 const here = (name) => new URL(name, import.meta.url), json = (name) => JSON.parse(readFileSync(here(name), "utf8"));
 const [listed] = process.argv.slice(2), info = json("sources.json");
-/** "HDFC BANK LIMITED" becomes "HDFC Bank Limited". Short words that are not initials, and long words that are. */
-const WORDS = new Set("AND THE OF OIL TEA SUN ONE STAR AIR GAS NEW TIME CITY LIFE LAND GOLD HOME RAJ BOX CAR BIO DAY RAIN EASY DATA PIPE WIRE TUBE CELL CARD FARM FOOD CROP TREE ROSE MAX SEA DYE EGG ICE EYE OAK ART WIN SKY FIVE COOK YES RAM SRI LAL JET ARO ZEN ACE PAGE PARK".split(" "));
-const INITIALS = new Set("IDFC ICICI BASF CESC IFCI IDBI IIFL ITDC KIOCL MOIL ICRA IRFC IRCTC IRCON BEML CEAT NIIT INOX ESAB ESAF ELGI EIH GAIL SAIL NACL NELCO MOSCHIP RITES HUDCO BHEL AGI ABB ACC IOL ITI ITC AIA AKI CIE DAM IRB UCO UPL UTI IFB IFGL DCB IOL MIC NIBE ACS AMC ADF EMS EPL LIC IVP TIL UFO HEG SEL EKI KEI EFC AUM IG IT UP AU OM II III IV".split(" "));
-const tidy = (name) => name.trim().replace(/\s+/g, " ").replace(/[A-Za-z']+/g, (w, at) => {
-  if (w !== w.toUpperCase()) return w;
-  if (w === "AND" || w === "OF" || (w === "THE" && at)) return w.toLowerCase();
-  if (w === "OM") return "Om";
-  return INITIALS.has(w) || (!WORDS.has(w) && (w.length < 4 || !/[AEIOUY]/.test(w))) && w !== "LTD" && w !== "CO" ? w : w[0] + w.slice(1).toLowerCase();
-});
 const companies = new Map(), symbols = new Map();
 const add = ({ nse_symbol: s, isin, company_name: name, active_flag: active }) => {
   const symbol = s.trim().toUpperCase(), code = isin.trim().toUpperCase();
