@@ -1,7 +1,7 @@
 {
   "name": "bloom-real-time-market-data",
-  "version": "2.0.0",
-  "description": "Share prices by company and trading session in India, with charts, daily bars and a watchlist.",
+  "version": "2.1.0",
+  "description": "Every NSE company, grouped by Bank Nifty, Nifty 50 and Sensex, with prices and charts from files you load.",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,8 @@
   },
   "exports": {
     ".": "./src/index.js",
-    "./import": "./src/import.js"
+    "./import": "./src/import.js",
+    "./market": "./src/market.js"
   },
   "scripts": {
     "start": "node server.js",

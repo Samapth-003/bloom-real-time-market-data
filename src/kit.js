@@ -226,7 +226,7 @@ const PLACES = {
   frame: "These records come from your Bloom dashboard.",
 };
 
-function dataPanel({ ws, manifest, rules, form, about, sources = [] }) {
+function dataPanel({ ws, manifest, rules, form, about, sources = [], places = {} }) {
   const status = h("div", { class: "stack" }), actions = h("div", { class: "row" }), connect = h("div", {}), result = h("div", { "aria-live": "polite" });
   const say = (r, note = "") => {
     const text = `${r.received} ${r.received === 1 ? "record" : "records"} read, ${r.changed} new or changed.${r.companies ? ` ${r.companies} new ${r.companies === 1 ? "company was" : "companies were"} added to your list.` : ""}${r.replacedSample ? " The sample data is gone." : ""} ${note}`.trim();
@@ -245,7 +245,7 @@ function dataPanel({ ws, manifest, rules, form, about, sources = [] }) {
   const draw = () => {
     const fixed = ws.place === "frame" && !ws.canSave;
     formBox?.toggleAttribute("hidden", fixed);
-    clear(status, h("p", {}, PLACES[ws.place], ws.place === "frame" && ws.canSave ? " What you add here is saved there." : ""), ws.offline ? notice("The service is not answering. These are the last records received. Trying again.", "warn") : null);
+    clear(status, h("p", {}, places.text?.[ws.place] ?? PLACES[ws.place], ws.place === "frame" && ws.canSave ? " What you add here is saved there." : ""), ws.offline ? notice("The service is not answering. These are the last records received. Trying again.", "warn") : null);
     clear(actions, fixed ? null : h("button", { type: "button", onclick: () => picker.click() }, "Import CSV or JSON"),
       fixed ? null : h("button", { type: "button", class: "plain", onclick: () => download(`${name}-template.csv`, toCSV(templateColumns(rules), []), "text/csv") }, "Blank CSV"),
       ws.records.length ? h("button", { type: "button", class: "plain", onclick: () => { const cols = Object.keys(rules.record.schema.properties).flatMap((k) => (k === "source" ? ["source", "sourceUrl"] : [k])); download(`${name}.csv`, toCSV(cols, ws.records.map(flatten)), "text/csv"); } }, "Download CSV") : null,
@@ -309,7 +309,7 @@ export async function startPage({ rules, draw, form, about, sources, places, seg
     await ws.start();
     paint();
     ws.addEventListener("change", paint);
-    main.append(dataPanel({ ws, manifest, rules, form, about, sources }));
+    main.append(dataPanel({ ws, manifest, rules, form, about, sources, places }));
     const framed = connectFrame(({ input, context }) => {
       frame = { context: context ?? {} };
       ws.canSave = Boolean(context?.canSave);

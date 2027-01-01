@@ -3,6 +3,13 @@ import { badge, change, clear, h, lineChart, notice, sparkline, storage, table }
 import { facts, instrumentsOf, panel, searchBox, sourceLine, startPage, symbol } from "./kit.js";
 import * as rules from "./index.js";
 import { SOURCES } from "./sources.js";
+import { openMarket } from "./market.js";
+import { companiesView } from "./companies.js";
+
+// Real companies by default. "?sample" shows how the page looks with invented companies and prices.
+const asSample = new URLSearchParams(location.search).has("sample");
+const loadJson = async (path) => globalThis.BLOOM_FILES?.[path] ?? (await fetch(path)).json();
+const market = await openMarket({ load: (name) => loadJson(`src/${name}`) });
 
 const pick = { instrument: null, range: "session", query: "" };
 const units = (v) => (!Number.isFinite(v) ? "–" : v >= 1e7 ? `${formatNumber(v / 1e7, 2)} crore` : v >= 1e5 ? `${formatNumber(v / 1e5, 2)} lakh` : formatNumber(v));
@@ -38,9 +45,11 @@ function detail(ws, instrument, q) {
     sourceLine(last)), { side: state });
 }
 
-startPage({
+const page = await startPage({
   rules, sources: SOURCES, segment: "equity",
+  places: asSample ? {} : { official: "src/start.json", text: { official: "Prices you type or import here are kept in this browser, on this device only. For whole days of prices, use “Choose price files” above." } },
   draw(ws, context) {
+    if (!ws.records.some((r) => r.instrument.startsWith("SAMPLE:"))) return companiesView(market, ws.records, context, (records, key, quote) => detail({ records }, key, quote));
     const quotes = rules.summarize(ws.records), all = instrumentsOf(ws.records);
     if (!all.length) return notice("There are no prices yet. Import a bhavcopy or add a price below.");
     const starred = new Set(storage.get("01.watch", []));
@@ -69,6 +78,8 @@ startPage({
   },
   form: { title: "Add a price by hand", fields: { instrument: { label: "Company", example: "RELIANCE" }, price: { label: "Price (₹)" }, previousClose: { label: "Previous close (₹)" }, volume: { label: "Shares traded since the last entry" }, at: { label: "Time in India", required: false } } },
   about: h("div", { class: "stack" },
-    h("p", {}, "NSE and BSE publish a free end-of-day file called the bhavcopy. Download it from their website in your browser, unzip it, and import the CSV here. Every listed share appears at once."),
+    h("p", {}, "NSE and BSE publish a free end-of-day file called the bhavcopy. Download it from their website in your browser and add it with “Choose price files”. Every listed share appears at once."),
     h("p", {}, "Live prices need a licence if other people will see them. NSE's website rules also forbid automated copying, so this function never fetches from an exchange website.")),
 });
+market.repaint = () => page?.dispatchEvent(new Event("change"));
+market.onChange(market.repaint);
