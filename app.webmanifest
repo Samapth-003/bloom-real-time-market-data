@@ -1,7 +1,7 @@
 {
   "name": "Bloom Market data",
   "short_name": "Market data",
-  "description": "Share prices by company and trading session in India, with charts, daily bars and a watchlist.",
+  "description": "Every NSE company, grouped by Bank Nifty, Nifty 50 and Sensex, with prices and charts from files you load.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,8 @@
+[
+  {"id":"NIFTY BANK","name":"Bank Nifty","asOf":"2026-12-31","source":{"name":"Index maker NSE Indices, membership checked against two public listings","url":"https://www.niftyindices.com"},
+   "members":["HDFCBANK","ICICIBANK","KOTAKBANK","SBIN","AXISBANK","FEDERALBNK","INDUSINDBK","IDFCFIRSTB","AUBANK","BANKBARODA","PNB","CANBK","UNIONBANK","YESBANK"]},
+  {"id":"NIFTY 50","name":"Nifty 50","asOf":"2026-12-31","source":{"name":"Index maker NSE Indices, membership checked against two public listings","url":"https://www.niftyindices.com"},
+   "members":["RELIANCE","HDFCBANK","BHARTIARTL","ICICIBANK","SBIN","TCS","BAJFINANCE","LT","KOTAKBANK","HINDUNILVR","INFY","SUNPHARMA","AXISBANK","ADANIPORTS","MARUTI","TITAN","M&M","HCLTECH","ITC","ULTRACEMCO","ADANIENT","ETERNAL","JSWSTEEL","NTPC","BEL","BAJAJFINSV","BAJAJ-AUTO","ONGC","NESTLEIND","POWERGRID","ASIANPAINT","COALINDIA","EICHERMOT","INDIGO","SHRIRAMFIN","GRASIM","HINDALCO","TATASTEEL","SBILIFE","TRENT","BSE","TECHM","JIOFIN","APOLLOHOSP","HDFCLIFE","CIPLA","DRREDDY","TATACONSUM","MAXHEALTH","TMPV"]},
+  {"id":"SENSEX","name":"Sensex","asOf":"2026-12-31","source":{"name":"Index maker BSE Index Services, membership checked against two public listings","url":"https://www.bseindices.com"},
+   "members":["RELIANCE","HDFCBANK","BHARTIARTL","ICICIBANK","SBIN","TCS","BAJFINANCE","LT","KOTAKBANK","SUNPHARMA","HINDUNILVR","INFY","AXISBANK","ADANIPORTS","TITAN","M&M","MARUTI","HCLTECH","ETERNAL","ITC","ULTRACEMCO","NTPC","BEL","BAJAJFINSV","POWERGRID","ASIANPAINT","INDIGO","SHRIRAMFIN","TATASTEEL","TECHM"]}
+]

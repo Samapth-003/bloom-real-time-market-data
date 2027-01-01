@@ -1,0 +1,4 @@
+{"asOf":"2026-07-16","sources":[
+ {"name":"TickerTruth NSE India Security Master","url":"https://huggingface.co/datasets/tickertruthorg/nse-india-security-master","licence":"CC BY 4.0, names and order changed"},
+ {"name":"India ISIN Database by Nemo, from NSDL","url":"https://github.com/captn3m0/india-isin-data","licence":"CC0 1.0"}
+]}

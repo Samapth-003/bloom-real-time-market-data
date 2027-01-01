@@ -19,3 +19,6 @@ td .badge { white-space: normal; }
 .quote .open[aria-pressed="true"] { box-shadow: inset 3px 0 var(--primary); }
 @media (min-width: 900px) { .cols.watch { grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); align-items: start; } .quotes { max-height: 640px; overflow-y: auto; } }
 @media (max-width: 420px) { .quote .open svg { display: none; } }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+button.company { display: grid; justify-content: start; justify-items: start; gap: 0; text-align: left; padding: 4px 8px; margin: -6px -8px; font-weight: 400; min-width: 150px; }
+button.company span { color: var(--muted); font-size: .875rem; }
